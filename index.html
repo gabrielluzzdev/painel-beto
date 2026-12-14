@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Beto</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--navy:#0b1f4b;--mag:#e0115f;--mag2:light-dark(#b80d4d,#ff5c93);
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0f1c3d);--panel2:light-dark(#f5f7fb,#14244b);
+--ink:light-dark(#0b1630,#e8edf8);--muted:light-dark(#566079,#9eabc8);--line:light-dark(#dbe1ec,#24345e);
+--ok:light-dark(#0f7b4f,#4fd39a);--warn:light-dark(#a35a00,#ffb547);--wa:#1faa59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,4vw,34px)}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+header.top{background:var(--navy);color:#fff;padding:14px clamp(16px,4vw,32px) 0;position:sticky;top:0;z-index:20}
+.top .row{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--mag);display:grid;place-items:center;font:700 18px "Red Hat Display";flex:none}
+.top h1{font-size:20px}
+.top .sub{font-size:13px;opacity:.75}
+.status{margin-left:auto;font-size:13px;opacity:.85;text-align:right}
+nav.tabs{display:flex;gap:4px;max-width:1240px;margin:10px auto 0;overflow-x:auto}
+nav.tabs button{background:none;border:0;color:#c8d2ea;padding:10px 14px 12px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-weight:500;min-height:44px}
+nav.tabs button[aria-current=true]{color:#fff;border-bottom-color:var(--mag)}
+nav.tabs svg,nav.bottom svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+nav.bottom{display:none}
+main{max-width:1240px;margin:0 auto;padding:24px clamp(16px,4vw,32px) 120px}
+.hero{background:var(--navy);color:#fff;margin:0 0 24px;padding:clamp(22px,4vw,40px);border-radius:18px;background-image:radial-gradient(circle at 92% 20%,rgba(224,17,95,.55) 0,rgba(224,17,95,0) 38%)}
+.hero h2{font-size:clamp(28px,5vw,46px);max-width:20ch}
+.hero p{color:#c8d2ea;max-width:60ch;margin:10px 0 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin-bottom:6px}
+.big{font:700 clamp(30px,5vw,42px)/1 "Red Hat Display";font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.small{font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.on{color:var(--ok);border-color:currentColor}.pill.off{color:var(--muted)}.pill.sim{color:var(--warn);border-color:currentColor}
+.pill.mag{background:var(--mag);color:#fff;border-color:var(--mag)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.btn{background:var(--mag);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible,.chip:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.toolbar .grow{flex:1 1 220px}
+input[type=text],input[type=search],input[type=email],input[type=tel],input[type=number],input[type=time],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+label.f>*{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#2a4590}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .nm{font-weight:600;cursor:pointer}
+.item .nm:hover{color:var(--mag2)}
+.item .meta{font-size:13px;color:var(--muted)}
+.price input{text-align:right;font-variant-numeric:tabular-nums}
+.price .hint{font-size:12px;color:var(--muted);text-align:right;margin-top:2px}
+.price .hint.sp{color:var(--mag2);font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;background:var(--mag)}
+.banner{display:flex;gap:12px;align-items:flex-start;background:light-dark(#fff4e0,#2b2210);border:1px solid light-dark(#f2d39a,#5b4618);color:light-dark(#6b4300,#ffd591);border-radius:12px;padding:12px 14px;font-size:14px;margin:16px 0}
+.two{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wa{display:grid;gap:20px;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.inbox{max-height:640px;overflow-y:auto}
+.conv{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 16px;cursor:pointer;min-height:64px}
+.conv.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--mag)}
+.av2{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:800px){.wa{grid-template-columns:minmax(0,1fr)}.inbox{max-height:300px}}
+.phone{background:#e5ddd5;border-radius:24px;border:8px solid #111;max-width:520px;margin:0 auto;height:600px;display:flex;flex-direction:column;overflow:hidden;color:#111}
+:root[data-theme=dark] .phone{background:#0b141a;color:#e9edef}
+.phone .ph{background:#075e54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.phone .av{width:34px;height:34px;border-radius:50%;background:var(--mag);display:grid;place-items:center;font-weight:700}
+.phone .msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:82%;padding:7px 10px;border-radius:10px;font-size:15px;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.bub.in{background:#fff;align-self:flex-start}.bub.out{background:#d9fdd3;align-self:flex-end}
+:root[data-theme=dark] .bub.in{background:#202c33}:root[data-theme=dark] .bub.out{background:#005c4b}
+.bub .t{font-size:11px;opacity:.6;text-align:right;margin-top:2px}
+.phone form{display:flex;gap:6px;padding:8px;background:rgba(0,0,0,.05)}
+.phone input{border-radius:20px;min-height:42px;background:#fff;color:#111;border:0}
+:root[data-theme=dark] .phone input{background:#2a3942;color:#e9edef}
+.phone button{background:#075e54;color:#fff;border:0;border-radius:50%;width:44px;height:44px;flex:none;cursor:pointer}
+.mail{background:#fff;color:#1a1a1a;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.mail .mh{background:var(--navy);color:#fff;padding:16px 18px}
+.mail .mb{padding:16px 18px}
+.mail table{width:100%;border-collapse:collapse;font-size:14px}
+.mail td{padding:6px 4px;border-bottom:1px solid #eee}
+.mail td.r{text-align:right;white-space:nowrap}
+.mail s{color:#888}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.rule:first-child{border-top:0}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span::after{transform:translateX(22px)}
+.sw input:focus-visible+span{outline:3px solid var(--mag);outline-offset:2px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:10px;border-top:1px solid var(--line);vertical-align:top}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;background:var(--panel)}
+.drop.over{border-color:var(--mag)}
+.feed li{padding:10px 0;border-top:1px solid var(--line);list-style:none;display:flex;gap:10px}
+.feed{padding:0;margin:0}.feed li:first-child{border-top:0}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--panel2)}
+.ic svg{width:18px;height:18px}
+.ov{position:fixed;inset:0;background:rgba(5,12,30,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.ov.open{display:flex}
+.dlg{background:var(--panel);border-radius:18px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px}
+.dlg .fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}
+.dlg .full{grid-column:1/-1}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:90vw}
+.empty{text-align:center;padding:40px 16px}
+@media(min-width:700px){.ov{align-items:center}}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ nav.tabs{display:none}
+ nav.bottom{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+ nav.bottom button{background:none;border:0;padding:8px 2px 10px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;cursor:pointer}
+ nav.bottom svg{margin:0}
+ nav.bottom button[aria-current=true]{color:var(--mag2);font-weight:600}
+ .status{display:none}
+ header.top{padding-bottom:12px}
+ .item{grid-template-columns:minmax(0,1fr) 118px;padding:12px}
+ .dlg .fields{grid-template-columns:minmax(0,1fr)}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="logo" aria-hidden="true">B</div>
+    <div><h1>Painel do Beto</h1><div class="sub">Representação comercial · versão de demonstração</div></div>
+    <div class="status" id="mode">Carregando…</div>
+  </div>
+  <nav class="tabs" id="nav" aria-label="Seções"></nav>
+</header>
+<main id="app"><div class="empty muted">Carregando…</div></main>
+<nav class="bottom" id="nav2" aria-label="Seções"></nav>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const money=v=>v==null||v===''||isNaN(v)?'—':BRL.format(+v);
+const num=v=>{if(v==null)return null;const s=String(v).trim().replace(/R\$\s?/,'');if(!s)return null;const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isNaN(n)?null:n};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+const IC={
+inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+produtos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+clientes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>',
+whatsapp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .9c-.3 1.3-1.3 2-2.5 1.8C10.8 15 8.9 13.1 8.4 10c-.2-1.2.5-2.2 1.8-2.5l.9 2z"/></svg>',
+email:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+planilhas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>'};
+const TABS=[['inicio','Início'],['produtos','Produtos'],['clientes','Clientes'],['whatsapp','WhatsApp'],['email','E-mail'],['planilhas','Planilhas']];
+$('#nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${IC[k]}${l}</button>`).join('');
+$('#nav2').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${IC[k]}<span>${l}</span></button>`).join('');
+
+const DEF_CFG={id:'automacao',
+ email:{remetente:'Beto Representações',regras:[
+  {id:'r1',nome:'Promoção da semana — Suportes Kauã',ativo:true,freq:'semanal',dia:'seg',hora:'08:00',marcaId:'kaua',categorias:['Carrinhos de carga'],desconto:5,assunto:'Oferta da semana: carrinhos de carga Kauã'},
+  {id:'r2',nome:'Tabela do mês — Intech',ativo:false,freq:'mensal',dia:'1',hora:'09:00',marcaId:'intech',categorias:[],desconto:0,assunto:'Linha Intech Machine do mês'}]},
+ whatsapp:{ativo:false,boasVindas:'Olá! Aqui é o assistente do Beto. Posso passar preços, enviar o catálogo ou anotar seu pedido. O que você precisa?',horario:'08:00 às 18:00',avisarBeto:true}};
+const S={marcas:[],empresas:[],campanhas:[],conversas:[],config:JSON.parse(JSON.stringify(DEF_CFG))};
+let db=null,dl=null,mode='',tab='inicio';
+const UI={marca:'',q:'',emp:'',lim:60,simEmp:'',chat:[],regra:'r1',prevEmp:''};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+const pkey=(m,p)=>m+'__'+String(p.cod||p.nome).replace(/[^\w]/g,'').slice(0,40);
+const marca=id=>S.marcas.find(m=>m.id===id);
+const emp=id=>S.empresas.find(e=>e.id===id);
+const clientes=()=>S.empresas.filter(e=>e.tipo!=='fabrica'&&!e.marcaPropria);
+const precoPara=(e,m,p)=>{const k=pkey(m.id,p);const v=e&&e.precos?e.precos[k]:undefined;return v!=null?v:p.preco};
+const nEspeciais=e=>Object.keys(e.precos||{}).length;
+const allProds=()=>S.marcas.flatMap(m=>(m.produtos||[]).map(p=>({m,p})));
+
+async function put(col,o){
+  if(col==='config'){S.config=o}else{const i=S[col].findIndex(x=>x.id===o.id);if(i<0)S[col].push(o);else S[col][i]=o}
+  salvarLocal();
+}
+async function del(col,id){S[col]=S[col].filter(x=>x.id!==id);salvarLocal();}
+
+/* ---------- diálogo ---------- */
+function openDlg(html,bind){$('#dlg').innerHTML=html;$('#ov').classList.add('open');bind&&bind($('#dlg'));const f=$('#dlg').querySelector('input,select,textarea,button');f&&f.focus()}
+function closeDlg(){$('#ov').classList.remove('open')}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+
+/* ---------- navegação ---------- */
+function go(t){tab=TABS.some(x=>x[0]===t)?t:'inicio';if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();scrollTo(0,0)}
+[$('#nav'),$('#nav2')].forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)}));
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab));
+  const app=$('#app');
+  if(mode==='none'){app.innerHTML='<div class="empty"><h2>Entre no claude.ai para ver os dados</h2><p class="muted">Os produtos e clientes ficam salvos na nuvem e só aparecem para quem tem acesso de edição.</p></div>';return}
+  if(!mode){app.innerHTML='<div class="empty muted">Carregando…</div>';return}
+  V[tab](app);
+}
+
+const V={};
+/* ---------- início ---------- */
+V.inicio=app=>{
+  const cl=clientes(),prods=allProds(),esp=cl.reduce((s,e)=>s+nEspeciais(e),0);
+  const regras=S.config.email.regras.filter(r=>r.ativo);
+  const prox=regras[0];
+  const hist=[...S.campanhas].sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5);
+  const comPreco=prods.filter(x=>x.p.preco!=null).length;
+  app.innerHTML=`
+  <section class="hero">
+    <h2>O robô trabalha, o Beto vende.</h2>
+    <p>Promoções saem sozinhas por e-mail, o WhatsApp responde preço na hora e cada cliente vê o preço combinado com ele.</p>
+  </section>
+  <div class="grid">
+    <div class="card"><div class="muted small">Robô de e-mail</div><div style="margin:8px 0"><span class="pill ${regras.length?'on':'off'}"><span class="dot"></span>${regras.length?regras.length+' promoção'+(regras.length>1?'ões':'')+' ligada'+(regras.length>1?'s':''):'Desligado'}</span></div>
+      <div class="small">${prox?'Próximo envio: <b>'+esc(quando(prox))+'</b> para <b>'+destinatarios(prox).length+'</b> clientes':'Nenhuma promoção automática ligada.'}</div></div>
+    <div class="card"><div class="muted small">Robô de WhatsApp</div><div style="margin:8px 0"><span class="pill sim"><span class="dot"></span>Em teste</span></div>
+      <div class="small">${S.conversas.length} conversas${S.conversas.filter(k=>k.pedido).length?' · <b style="color:var(--mag2)">'+S.conversas.filter(k=>k.pedido).length+' pedido(s) para confirmar</b>':''}</div><button class="btn ghost sm" data-go="whatsapp" style="margin-top:10px">Ver conversas</button></div>
+    <div class="card"><div class="muted small">Produtos cadastrados</div><div class="big">${prods.length}</div><div class="small muted">${S.marcas.length} marcas · ${comPreco} com preço</div>
+      <div class="bar" style="margin-top:10px"><i style="width:${prods.length?Math.round(comPreco/prods.length*100):0}%"></i></div></div>
+    <div class="card"><div class="muted small">Clientes</div><div class="big">${cl.length}</div><div class="small muted">${esp} preços especiais combinados</div></div>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="card"><h3>Marcas</h3>
+      ${S.marcas.map(m=>{const n=(m.produtos||[]).length,c=(m.produtos||[]).filter(p=>p.preco!=null).length;return`<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.nome)}</b><span class="small muted">${n} itens</span></div><div class="bar" style="margin:6px 0"><i style="width:${n?Math.round(c/n*100):0}%"></i></div><div class="small muted">${c?c+' com preço':'Preços a preencher'}</div></div>`}).join('')}
+    </div>
+    <div class="card"><h3>Últimos envios</h3>
+      ${hist.length?`<ul class="feed">${hist.map(h=>`<li><div class="ic">${IC.email}</div><div><div><b>${esc(h.assunto||'Envio')}</b></div><div class="small muted">${esc(fmtData(h.data))} · ${(h.destinatarios||[]).length} clientes · ${h.status==='simulado'?'simulado':esc(h.status)}</div></div></li>`).join('')}</ul>`:'<p class="muted">Nada enviado ainda.</p>'}
+      <button class="btn ghost sm" data-go="email" style="margin-top:8px">Ver promoções</button>
+    </div>
+  </div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+};
+const fmtData=s=>{if(!s)return'';const d=new Date(String(s).length<=10?s+'T12:00':s);return d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const DIAS={seg:'segunda',ter:'terça',qua:'quarta',qui:'quinta',sex:'sexta'};
+function quando(r){return r.freq==='mensal'?`todo dia ${r.dia} às ${r.hora}`:`${r.freq==='quinzenal'?'a cada 15 dias, ':'toda '}${DIAS[r.dia]||r.dia} às ${r.hora}`}
+function destinatarios(r){return clientes().filter(e=>e.email&&!e.optout&&(!r.marcaId||(e.marcas||[]).includes(r.marcaId)))}
+
+/* ---------- produtos ---------- */
+V.produtos=app=>{
+  const cl=clientes();
+  const e=emp(UI.emp);
+  app.innerHTML=`
+  <h2>Produtos e preços</h2>
+  <p class="muted" style="margin:6px 0 0">Escolha um cliente para ver e mudar o preço combinado com ele. Em branco, vale o preço de tabela.</p>
+  <div class="toolbar">
+    <label class="f grow">Preço para<select id="pemp"><option value="">Tabela padrão (todos)</option>${cl.map(c=>`<option value="${esc(c.id)}"${c.id===UI.emp?' selected':''}>${esc(c.nome)}${nEspeciais(c)?' ('+nEspeciais(c)+' especiais)':''}</option>`).join('')}</select></label>
+    <label class="f grow">Buscar<input type="search" id="pq" placeholder="Nome ou código" value="${esc(UI.q)}"></label>
+    <button class="btn" id="padd" style="align-self:flex-end">+ Novo item</button>
+  </div>
+  <div class="chips" id="pm"><button class="chip" data-m="" aria-pressed="${!UI.marca}">Todas</button>${S.marcas.map(m=>`<button class="chip" data-m="${esc(m.id)}" aria-pressed="${UI.marca===m.id}">${esc(m.nome)}</button>`).join('')}</div>
+  ${e?`<div class="banner" style="background:var(--panel);color:var(--ink);border-color:var(--mag)"><div><b>${esc(e.nome)}</b> · ${nEspeciais(e)} preços especiais. <span class="muted">Mude o valor e ele passa a valer só para este cliente. Apague para voltar ao preço de tabela.</span></div></div>`:''}
+  <div class="list" id="plist" style="margin-top:14px"></div>
+  <div style="text-align:center;margin-top:14px"><button class="btn ghost" id="pmore" hidden>Mostrar mais</button></div>`;
+  const draw=()=>{
+    const q=norm(UI.q);
+    const rows=allProds().filter(({m,p})=>(!UI.marca||m.id===UI.marca)&&(!q||norm(p.nome).includes(q)||norm(p.cod).includes(q)));
+    const shown=rows.slice(0,UI.lim);
+    $('#plist').innerHTML=shown.length?shown.map(({m,p})=>{
+      const k=pkey(m.id,p),sp=e&&e.precos&&e.precos[k]!=null;
+      const val=e?(sp?e.precos[k]:''):(p.preco??'');
+      const ph=e?(p.preco!=null?String(p.preco.toFixed(2)).replace('.',','):'sem preço'):'a preencher';
+      let hint=e?(sp?(p.preco?'especial · '+(((e.precos[k]/p.preco)-1)*100).toFixed(1).replace('.',',')+'%':'especial'):'tabela'):(p.preco==null?'sem preço':p.un||'');
+      return`<div class="item"><div><div class="nm" data-k="${esc(m.id)}|${esc(k)}">${esc(p.nome)}</div><div class="meta">${esc(m.nome)} · ${esc(p.cat||'')} · ${p.cod?'cód. '+esc(p.cod):'sem código'}</div></div>
+      <div class="price"><input type="text" inputmode="decimal" aria-label="Preço de ${esc(p.nome)}" data-k="${esc(m.id)}|${esc(k)}" value="${val===''?'':esc(String(Number(val).toFixed(2)).replace('.',','))}" placeholder="${esc(ph)}"><div class="hint${sp?' sp':''}">${esc(hint)}</div></div></div>`}).join(''):'<div class="empty muted">Nenhum item encontrado.</div>';
+    $('#pmore').hidden=rows.length<=UI.lim;$('#pmore').textContent=`Mostrar mais (${rows.length-UI.lim} restantes)`;
+  };
+  draw();
+  $('#pemp').onchange=ev=>{UI.emp=ev.target.value;V.produtos(app)};
+  $('#pq').oninput=ev=>{UI.q=ev.target.value;UI.lim=60;draw()};
+  $('#pm').onclick=ev=>{const b=ev.target.closest('[data-m]');if(!b)return;UI.marca=b.dataset.m;UI.lim=60;V.produtos(app)};
+  $('#pmore').onclick=()=>{UI.lim+=100;draw()};
+  $('#padd').onclick=()=>dlgItem();
+  $('#plist').addEventListener('click',ev=>{const n=ev.target.closest('.nm');if(!n)return;const[mid,k]=n.dataset.k.split('|');const m=marca(mid);const p=m.produtos.find(p=>pkey(mid,p)===k);dlgItem(m,p)});
+  $('#plist').addEventListener('change',async ev=>{
+    const inp=ev.target.closest('input[data-k]');if(!inp)return;
+    const[mid,k]=inp.dataset.k.split('|');const m=marca(mid);const p=m.produtos.find(p=>pkey(mid,p)===k);
+    const v=num(inp.value);
+    if(inp.value.trim()&&v==null){toast('Valor inválido');return}
+    if(e){const ne={...e,precos:{...(e.precos||{})}};if(v==null)delete ne.precos[k];else ne.precos[k]=v;await put('empresas',ne);toast(v==null?'Voltou ao preço de tabela':'Preço especial salvo para '+e.nome)}
+    else{const nm={...m,produtos:m.produtos.map(x=>x===p?{...x,preco:v}:x)};await put('marcas',nm);toast('Preço de tabela salvo')}
+    V.produtos(app);
+  });
+};
+function dlgItem(m,p){
+  const ed=!!p;
+  openDlg(`<h3>${ed?'Editar item':'Novo item'}</h3><div class="fields">
+   <label class="f">Marca<select id="im" ${ed?'disabled':''}>${S.marcas.map(x=>`<option value="${esc(x.id)}"${(m?m.id:UI.marca)===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+   <label class="f">Código<input type="text" id="ic" value="${esc(p?.cod||'')}"></label>
+   <label class="f full">Nome do produto<input type="text" id="in" value="${esc(p?.nome||'')}" required></label>
+   <label class="f">Categoria<input type="text" id="icat" list="cats" value="${esc(p?.cat||'')}"><datalist id="cats">${[...new Set(allProds().map(x=>x.p.cat))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+   <label class="f">Unidade<input type="text" id="iu" value="${esc(p?.un||'pç')}"></label>
+   <label class="f">Preço de tabela (R$)<input type="text" inputmode="decimal" id="ip" value="${p?.preco!=null?esc(String(p.preco.toFixed(2)).replace('.',',')):''}"></label>
+  </div><div class="acts">${ed?'<button class="btn ghost" id="idel" style="margin-right:auto">Excluir</button>':''}<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="isave">Salvar</button></div>`,d=>{
+    d.querySelector('#isave').onclick=async()=>{
+      const nome=d.querySelector('#in').value.trim();if(!nome){toast('Escreva o nome do produto');return}
+      const mm=ed?m:marca(d.querySelector('#im').value);
+      const np={cod:d.querySelector('#ic').value.trim(),nome,cat:d.querySelector('#icat').value.trim()||'Outros',un:d.querySelector('#iu').value.trim()||'pç',preco:num(d.querySelector('#ip').value)};
+      const prods=ed?mm.produtos.map(x=>x===p?np:x):[...(mm.produtos||[]),np];
+      await put('marcas',{...mm,produtos:prods});closeDlg();toast(ed?'Item atualizado':'Item adicionado');render();
+    };
+    const dd=d.querySelector('#idel');if(dd)dd.onclick=async()=>{if(dd.dataset.c){await put('marcas',{...m,produtos:m.produtos.filter(x=>x!==p)});closeDlg();toast('Item excluído');render()}else{dd.dataset.c=1;dd.textContent='Toque de novo para excluir'}};
+  });
+}
+
+/* ---------- clientes ---------- */
+V.clientes=app=>{
+  const cl=clientes().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  app.innerHTML=`<h2>Clientes</h2>
+  <div class="toolbar"><input type="search" id="cq" class="grow" placeholder="Buscar cliente" aria-label="Buscar cliente" style="flex:1 1 220px;width:auto"><button class="btn" id="cadd">+ Novo cliente</button></div>
+  <div class="grid" id="cl"></div>
+  <p class="small muted" style="margin-top:16px">Clientes de exemplo, para demonstração. Importe os reais pela aba Planilhas.</p>`;
+  const draw=q=>{q=norm(q);$('#cl').innerHTML=cl.filter(e=>!q||norm(e.nome+' '+e.cidade+' '+e.contato).includes(q)).map(e=>`<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${esc(e.nome)}</h3>${e.optout?'<span class="pill off">Sem promoções</span>':'<span class="pill on"><span class="dot"></span>Recebe promoções</span>'}</div>
+    <div class="small muted">${esc(e.contato||'')}${e.cidade?' · '+esc(e.cidade):''}</div>
+    <div class="small" style="margin:8px 0">${e.email?esc(e.email):'<span class="muted">sem e-mail</span>'}<br>${e.telefone?esc(e.telefone):'<span class="muted">sem WhatsApp</span>'}</div>
+    <div class="chips" style="margin:8px 0">${(e.marcas||[]).map(id=>`<span class="pill">${esc(marca(id)?.nome||id)}</span>`).join('')}</div>
+    <div class="small"><b>${nEspeciais(e)}</b> preços especiais</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-pr="${esc(e.id)}">Ver preços</button><button class="btn ghost sm" data-ed="${esc(e.id)}">Editar</button></div></div>`).join('')||'<p class="muted">Nenhum cliente.</p>'};
+  draw('');
+  $('#cq').oninput=ev=>draw(ev.target.value);
+  $('#cadd').onclick=()=>dlgCliente();
+  $('#cl').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.pr){UI.emp=b.dataset.pr;go('produtos')}else dlgCliente(emp(b.dataset.ed))};
+};
+function dlgCliente(e){
+  const ed=!!e;e=e||{marcas:[],optout:false};
+  openDlg(`<h3>${ed?'Editar cliente':'Novo cliente'}</h3><div class="fields">
+   <label class="f full">Nome da empresa<input type="text" id="cn" value="${esc(e.nome||'')}"></label>
+   <label class="f">Contato<input type="text" id="cc" value="${esc(e.contato||'')}"></label>
+   <label class="f">Cidade<input type="text" id="cci" value="${esc(e.cidade||'')}"></label>
+   <label class="f">E-mail<input type="email" id="ce" value="${esc(e.email||'')}"></label>
+   <label class="f">WhatsApp<input type="tel" id="ct" value="${esc(e.telefone||'')}"></label>
+   <div class="full"><div class="small muted" style="margin-bottom:6px">Marcas que compra</div><div class="chips">${S.marcas.map(m=>`<label class="chip"><input type="checkbox" value="${esc(m.id)}"${(e.marcas||[]).includes(m.id)?' checked':''}> ${esc(m.nome)}</label>`).join('')}</div></div>
+   <label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="co"${e.optout?'':' checked'} style="width:22px;height:22px"> Recebe promoções por e-mail</label>
+   <label class="f full">Observações<textarea id="cnt">${esc(e.notas||'')}</textarea></label>
+  </div><div class="acts">${ed?'<button class="btn ghost" id="cdel" style="margin-right:auto">Excluir</button>':''}<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="csave">Salvar</button></div>`,d=>{
+    d.querySelector('#csave').onclick=async()=>{
+      const nome=d.querySelector('#cn').value.trim();if(!nome){toast('Escreva o nome');return}
+      const o={...e,id:e.id||uid('e'),tipo:'cliente',nome,contato:d.querySelector('#cc').value.trim(),cidade:d.querySelector('#cci').value.trim(),email:d.querySelector('#ce').value.trim(),telefone:d.querySelector('#ct').value.trim(),
+        marcas:[...d.querySelectorAll('.chips input:checked')].map(i=>i.value),optout:!d.querySelector('#co').checked,notas:d.querySelector('#cnt').value,criado:e.criado||today(),precos:e.precos||{}};
+      await put('empresas',o);closeDlg();toast('Cliente salvo');render();
+    };
+    const dd=d.querySelector('#cdel');if(dd)dd.onclick=async()=>{if(dd.dataset.c){await del('empresas',e.id);closeDlg();toast('Cliente excluído');render()}else{dd.dataset.c=1;dd.textContent='Toque de novo para excluir'}};
+  });
+}
+
+/* ---------- WhatsApp ---------- */
+V.whatsapp=app=>{
+  const w=S.config.whatsapp,cl=clientes();
+  const conv=[...S.conversas].sort((a,b)=>String(b.atualizado).localeCompare(String(a.atualizado)));
+  if(!UI.simEmp)UI.simEmp=conv[0]?.empresaId||cl[0]?.id||'';
+  const c=S.conversas.find(x=>x.empresaId===UI.simEmp);
+  const e=emp(UI.simEmp);
+  const pedidos=conv.filter(x=>x.pedido).length;
+  app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2>WhatsApp</h2><p class="muted" style="margin:6px 0 0">O robô conversa com os clientes e tudo aparece aqui. Entre quando quiser e veja o que foi falado.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill ${w.ativo?'on':'off'}"><span class="dot"></span>Robô ${w.ativo?'ligado':'desligado'}</span>${pedidos?`<span class="pill mag">${pedidos} pedido${pedidos>1?'s':''} para confirmar</span>`:''}</div></div>
+  <div class="banner"><div><b>Modo de teste.</b> As conversas são simuladas no painel. Para falar com clientes de verdade, falta ligar um número de WhatsApp Business ao robô.</div></div>
+  <div class="wa">
+    <div class="list inbox">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center"><b style="flex:1">Conversas</b><select id="wnew" aria-label="Nova conversa de teste" style="width:auto;max-width:55%;min-height:36px;padding:4px 8px;font-size:14px"><option value="">+ Testar com…</option>${cl.filter(x=>!S.conversas.some(k=>k.empresaId===x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</select></div>
+      ${conv.map(k=>{const ee=emp(k.empresaId),last=(k.msgs||[]).slice(-1)[0];return`<button class="conv${k.empresaId===UI.simEmp?' sel':''}" data-c="${esc(k.empresaId)}"><div class="av2">${esc((ee?.nome||'?')[0])}</div><div style="min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:6px"><b class="ell">${esc(ee?.contato?ee.contato+' · '+ee.nome:ee?.nome||'Cliente')}</b><span class="small muted">${esc(last?.h||'')}</span></div><div class="small muted ell">${last?(last.de==='bot'?'Robô: ':'')+esc(last.t):''}</div>${k.pedido?'<span class="pill mag" style="margin-top:4px">pedido</span>':''}</div></button>`}).join('')||'<div class="empty muted small">Nenhuma conversa ainda. Escolha um cliente acima para testar.</div>'}
+    </div>
+    <div>
+      ${e?`<div class="phone"><div class="ph"><div class="av">${esc((e.nome||'?')[0])}</div><div style="flex:1;min-width:0"><b class="ell" style="display:block">${esc(e.contato||e.nome)}</b><div style="font-size:12px;opacity:.8" class="ell">${esc(e.nome)}${e.telefone?' · '+esc(e.telefone):''}</div></div>${c?.pedido?'<button class="btn sm" id="wok" style="background:#fff;color:#075e54;border-radius:8px;width:auto;height:auto">Pedido visto</button>':''}</div>
+        <div class="msgs" id="msgs"></div>
+        <form id="wf"><input type="text" id="wm" placeholder="Escreva como se fosse o cliente" aria-label="Mensagem do cliente"><button aria-label="Enviar">➤</button></form></div>
+      <div class="chips" style="margin-top:10px;justify-content:center">${['Oi, bom dia','Quanto está o carrinho 300kg?','Preço da mão francesa 30cm','Manda a tabela da Intech','Quero fechar 10 carrinhos'].map(t=>`<button class="chip" data-s="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'<div class="empty muted">Escolha uma conversa.</div>'}
+    </div>
+  </div>
+  <details class="card" style="margin-top:20px"><summary style="cursor:pointer"><b>Configurar o robô</b></summary>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><span>Robô ligado</span><label class="sw"><input type="checkbox" id="wa" ${w.ativo?'checked':''} aria-label="Robô ligado"><span></span></label></div>
+    <label class="f" style="margin-top:10px">Mensagem de boas-vindas<textarea id="wb">${esc(w.boasVindas)}</textarea></label>
+    <label class="f" style="margin-top:10px">Horário de atendimento<input type="text" id="wh" value="${esc(w.horario)}"></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="wv" ${w.avisarBeto?'checked':''} style="width:22px;height:22px"> Avisar o Beto quando chegar pedido</label>
+    <p class="small muted">O robô responde preços já com o valor combinado com cada cliente, manda a tabela da marca e anota pedidos para o Beto confirmar.</p>
+    <button class="btn sm" id="wsave">Salvar</button>
+  </details>`;
+  const drawMsgs=()=>{const b=$('#msgs');if(!b)return;const k=S.conversas.find(x=>x.empresaId===UI.simEmp);const ms=k?.msgs?.length?k.msgs:[{de:'bot',t:w.boasVindas,h:hora()}];b.innerHTML=ms.map(m=>`<div class="bub ${m.de==='cli'?'in':'out'}">${m.de==='bot'?'<div style="font-size:11px;font-weight:600;opacity:.7">Robô</div>':''}${esc(m.t)}<div class="t">${esc(m.h)}</div></div>`).join('');b.scrollTop=b.scrollHeight};
+  drawMsgs();
+  const send=async t=>{if(!t.trim()||!e)return;const k=S.conversas.find(x=>x.empresaId===UI.simEmp)||{id:UI.simEmp,empresaId:UI.simEmp,msgs:[]};
+    const resp=robo(t,e);const ped=/\b(quero|fechar|pedido|comprar|encomendar)\b/.test(norm(t));
+    const msgs=[...(k.msgs||[]),{de:'cli',t,h:hora()},{de:'bot',t:resp,h:hora()}].slice(-80);
+    await put('conversas',{...k,msgs,atualizado:new Date().toISOString(),pedido:k.pedido||ped});V.whatsapp(app);const i=$('#wm');i&&i.focus()};
+  const wf=$('#wf');if(wf)wf.onsubmit=ev=>{ev.preventDefault();const v=$('#wm').value;$('#wm').value='';send(v)};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>send(b.dataset.s));
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{UI.simEmp=b.dataset.c;V.whatsapp(app)});
+  $('#wnew').onchange=ev=>{if(ev.target.value){UI.simEmp=ev.target.value;V.whatsapp(app)}};
+  const ok=$('#wok');if(ok)ok.onclick=async()=>{await put('conversas',{...c,pedido:false});toast('Pedido marcado como visto');V.whatsapp(app)};
+  $('#wsave').onclick=async()=>{await put('config',{...S.config,whatsapp:{ativo:$('#wa').checked,boasVindas:$('#wb').value,horario:$('#wh').value,avisarBeto:$('#wv').checked}});toast('Configuração salva');V.whatsapp(app)};
+  $('#wa').onchange=()=>$('#wsave').click();
+};
+const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function robo(t,e){
+  const n=norm(t);
+  const nome=e?.contato?e.contato.split(' ')[0]:'';
+  if(/\b(quero|fechar|pedido|comprar|encomendar)\b/.test(n)){return`Anotado${nome?', '+nome:''}! Passei seu pedido para o Beto: "${t}". Ele confirma prazo e frete com você ainda hoje.`}
+  const mm=S.marcas.find(m=>n.includes(norm(m.nome).split(' ').pop())||n.includes(norm(m.id)));
+  if(/tabela|catalogo|lista/.test(n)){return`Claro! Vou te mandar a tabela ${mm?'da '+mm.nome:'das marcas'} em PDF. ${mm&&!(mm.produtos||[]).some(p=>p.preco!=null)?'(Os preços dessa marca o Beto te passa direto.)':''}`.trim()}
+  const words=n.replace(/[^\w\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['quanto','esta','preco','qual','valor','tem','voces','vcs','para','pra','por','favor','bom','dia','tarde','noite','oi','ola','manda','sai','custa','precos','preço'].includes(w));
+  if(words.length){
+    const sc=allProds().map(x=>{const h=norm(x.p.nome+' '+x.p.cat+' '+x.p.cod);return{...x,s:words.filter(w=>h.includes(w)||(w.endsWith('s')&&h.includes(w.slice(0,-1)))).length}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+    if(sc.length){
+      return'Encontrei isto:\n'+sc.map(x=>{const v=precoPara(e,x.m,x.p);return`• ${x.p.nome}: ${v!=null?money(v)+' / '+(x.p.un||'un'):'preço com o Beto'}`}).join('\n')+'\n\nQuer que eu anote um pedido?';
+    }
+  }
+  if(/\b(oi|ola|bom dia|boa tarde|boa noite)\b/.test(n)||n.length<12)return`Olá${nome?', '+nome:''}! Posso passar preços, mandar a tabela ou anotar seu pedido. É só escrever o nome do produto.`;
+  return'Não achei esse item. Pode escrever o nome ou o código do produto? Se preferir, chamo o Beto para falar com você.';
+}
+
+/* ---------- e-mail ---------- */
+V.email=app=>{
+  const E=S.config.email;
+  if(!E.regras.find(r=>r.id===UI.regra))UI.regra=E.regras[0]?.id;
+  const r=E.regras.find(x=>x.id===UI.regra);
+  const dest=r?destinatarios(r):[];
+  if(!dest.find(d=>d.id===UI.prevEmp))UI.prevEmp=dest[0]?.id||'';
+  const hist=[...S.campanhas].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  app.innerHTML=`<h2>Promoções por e-mail</h2>
+  <p class="muted" style="margin:6px 0 0">Configure uma vez e o robô envia sozinho no dia e hora marcados, com o preço de cada cliente.</p>
+  <div class="banner"><div><b>Envio simulado.</b> O robô já monta e agenda os e-mails. Para sair de verdade, falta conectar uma conta de envio (Gmail ou um serviço como Brevo).</div></div>
+  <div class="list">${E.regras.map(x=>`<div class="rule"><label class="sw"><input type="checkbox" data-on="${esc(x.id)}" ${x.ativo?'checked':''} aria-label="Ligar ${esc(x.nome)}"><span></span></label>
+    <div><div style="font-weight:600;cursor:pointer" data-sel="${esc(x.id)}">${esc(x.nome)}</div><div class="small muted">${esc(quando(x))} · ${destinatarios(x).length} clientes${x.desconto?' · '+x.desconto+'% de desconto':''}</div></div>
+    <button class="btn ghost sm" data-edr="${esc(x.id)}">Editar</button></div>`).join('')}</div>
+  <div class="toolbar"><button class="btn" id="radd">+ Nova promoção automática</button></div>
+  ${r?`<div class="two">
+    <div><h3 style="margin-bottom:10px">Prévia: ${esc(r.nome)}</h3>
+      <label class="f" style="margin-bottom:10px">Ver como<select id="pe">${dest.map(d=>`<option value="${esc(d.id)}"${d.id===UI.prevEmp?' selected':''}>${esc(d.nome)}</option>`).join('')}</select></label>
+      <div id="prev"></div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="rsend">Enviar agora (simulado)</button></div></div>
+    <div><h3 style="margin-bottom:10px">Quem recebe (${dest.length})</h3>
+      <div class="list">${dest.map(d=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(d.nome)}</b><div class="meta">${esc(d.email)}</div></div><span class="small muted">${nEspeciais(d)?nEspeciais(d)+' preços esp.':''}</span></div>`).join('')||'<div class="empty muted">Nenhum cliente com e-mail para esta marca.</div>'}</div>
+      <p class="small muted">Só entram clientes que compram a marca, têm e-mail e aceitam promoções.</p></div>
+  </div>`:''}
+  <h3 style="margin:24px 0 10px">Histórico</h3>
+  <div class="list scroll"><table class="t stack"><thead><tr><th>Data</th><th>Assunto</th><th>Clientes</th><th>Situação</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${esc(fmtData(h.data))}</td><td>${esc(h.assunto)}</td><td>${(h.destinatarios||[]).length}</td><td>${h.status==='simulado'?'<span class="pill sim">simulado</span>':esc(h.status)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nada enviado ainda.</td></tr>'}</tbody></table></div>`;
+  if(r)drawMail(r,emp(UI.prevEmp));
+  app.querySelectorAll('[data-on]').forEach(i=>i.onchange=async()=>{const regras=E.regras.map(x=>x.id===i.dataset.on?{...x,ativo:i.checked}:x);await put('config',{...S.config,email:{...E,regras}});toast(i.checked?'Promoção ligada':'Promoção desligada');V.email(app)});
+  app.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{UI.regra=b.dataset.sel;V.email(app)});
+  app.querySelectorAll('[data-edr]').forEach(b=>b.onclick=()=>dlgRegra(E.regras.find(x=>x.id===b.dataset.edr)));
+  $('#radd').onclick=()=>dlgRegra();
+  const pe=$('#pe');if(pe)pe.onchange=ev=>{UI.prevEmp=ev.target.value;drawMail(r,emp(UI.prevEmp))};
+  const rs=$('#rsend');if(rs)rs.onclick=async()=>{await put('campanhas',{id:uid('c'),data:new Date().toISOString(),marcaId:r.marcaId,tipo:'promocao',assunto:r.assunto,categorias:r.categorias,desconto:r.desconto,destinatarios:dest.map(d=>d.id),status:'simulado'});toast(`Simulado: ${dest.length} e-mails montados`);V.email(app)};
+};
+function itensRegra(r){const m=marca(r.marcaId);if(!m)return[];return(m.produtos||[]).filter(p=>!r.categorias?.length||r.categorias.includes(p.cat))}
+function drawMail(r,e){
+  const m=marca(r.marcaId),its=itensRegra(r).slice(0,8),tot=itensRegra(r).length;
+  $('#prev').innerHTML=`<div class="mail"><div class="mh"><div style="font-size:12px;opacity:.8">De: ${esc(S.config.email.remetente)} · Para: ${esc(e?.email||'cliente')}</div><div style="font:700 19px 'Red Hat Display';margin-top:4px">${esc(r.assunto)}</div></div>
+  <div class="mb"><p>Olá${e?.contato?', '+esc(e.contato.split(' ')[0]):''}!</p><p>Separei ${r.desconto?'uma condição especial de <b>'+r.desconto+'% de desconto</b>':'os preços atualizados'} em ${esc(m?.nome||'')}${r.categorias?.length?' ('+esc(r.categorias.join(', '))+')':''} para ${esc(e?.nome||'você')}:</p>
+  <table>${its.map(p=>{const v=precoPara(e,m,p);const f=v!=null?v*(1-(r.desconto||0)/100):null;return`<tr><td>${esc(p.nome)}</td><td class="r">${v!=null&&r.desconto?'<s>'+money(v)+'</s> ':''}<b>${v!=null?money(f):'consulte'}</b></td></tr>`}).join('')}</table>
+  ${tot>its.length?`<p style="font-size:13px;color:#666">+ ${tot-its.length} itens na tabela completa.</p>`:''}
+  <p>É só responder este e-mail ou chamar no WhatsApp para fazer o pedido.</p><p>Abraço,<br>Beto</p>
+  <p style="font-size:12px;color:#888">Não quer mais receber? Responda "sair".</p></div></div>`;
+}
+function dlgRegra(r){
+  const ed=!!r;r=r||{id:uid('r'),ativo:true,freq:'semanal',dia:'seg',hora:'08:00',marcaId:S.marcas[0]?.id,categorias:[],desconto:0,nome:'',assunto:''};
+  const cats=mid=>[...new Set((marca(mid)?.produtos||[]).map(p=>p.cat))];
+  openDlg(`<h3>${ed?'Editar promoção':'Nova promoção automática'}</h3><div class="fields">
+   <label class="f full">Nome<input type="text" id="rn" value="${esc(r.nome)}" placeholder="Ex.: Promoção da semana"></label>
+   <label class="f full">Assunto do e-mail<input type="text" id="ra" value="${esc(r.assunto)}"></label>
+   <label class="f">Marca<select id="rm">${S.marcas.map(m=>`<option value="${esc(m.id)}"${m.id===r.marcaId?' selected':''}>${esc(m.nome)}</option>`).join('')}</select></label>
+   <label class="f">Desconto (%)<input type="number" id="rd" min="0" max="90" value="${+r.desconto||0}"></label>
+   <label class="f">Frequência<select id="rf">${[['semanal','Toda semana'],['quinzenal','A cada 15 dias'],['mensal','Todo mês']].map(([v,l])=>`<option value="${v}"${r.freq===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   <label class="f">Dia<input type="text" id="rdia" value="${esc(r.dia)}" placeholder="seg, ter… ou dia do mês"></label>
+   <label class="f">Hora<input type="time" id="rh" value="${esc(r.hora)}"></label>
+   <div class="full"><div class="small muted" style="margin-bottom:6px">Categorias (nenhuma marcada = todas)</div><div class="chips" id="rc"></div></div>
+  </div><div class="acts">${ed?'<button class="btn ghost" id="rdel" style="margin-right:auto">Excluir</button>':''}<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="rsave">Salvar</button></div>`,d=>{
+    const dc=()=>{d.querySelector('#rc').innerHTML=cats(d.querySelector('#rm').value).map(c=>`<label class="chip"><input type="checkbox" value="${esc(c)}"${(r.categorias||[]).includes(c)?' checked':''}> ${esc(c)}</label>`).join('')};
+    dc();d.querySelector('#rm').onchange=dc;
+    d.querySelector('#rsave').onclick=async()=>{
+      const o={...r,nome:d.querySelector('#rn').value.trim()||'Promoção',assunto:d.querySelector('#ra').value.trim()||'Promoção',marcaId:d.querySelector('#rm').value,desconto:+d.querySelector('#rd').value||0,freq:d.querySelector('#rf').value,dia:d.querySelector('#rdia').value.trim()||'seg',hora:d.querySelector('#rh').value||'08:00',categorias:[...d.querySelectorAll('#rc input:checked')].map(i=>i.value)};
+      const E=S.config.email;const regras=ed?E.regras.map(x=>x.id===o.id?o:x):[...E.regras,o];
+      await put('config',{...S.config,email:{...E,regras}});UI.regra=o.id;closeDlg();toast('Promoção salva');render();
+    };
+    const dd=d.querySelector('#rdel');if(dd)dd.onclick=async()=>{if(dd.dataset.c){const E=S.config.email;await put('config',{...S.config,email:{...E,regras:E.regras.filter(x=>x.id!==r.id)}});closeDlg();render()}else{dd.dataset.c=1;dd.textContent='Toque de novo para excluir'}};
+  });
+}
+
+/* ---------- planilhas ---------- */
+let IMP=null;
+V.planilhas=app=>{
+  app.innerHTML=`<h2>Planilhas</h2>
+  <p class="muted" style="margin:6px 0 0">Baixe tudo em Excel ou suba uma planilha para atualizar preços, produtos e clientes de uma vez.</p>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>Produtos e preços</h3><p class="small muted">Todas as marcas, com o preço de tabela. Serve de modelo para importar.</p><button class="btn sm" data-x="produtos">Baixar Excel</button></div>
+    <div class="card"><h3>Preços por cliente</h3><p class="small muted">Uma linha por produto e uma coluna por cliente, com o preço que vale para cada um.</p><button class="btn sm" data-x="matriz">Baixar Excel</button></div>
+    <div class="card"><h3>Clientes</h3><p class="small muted">Nome, contato, e-mail, WhatsApp, cidade e marcas.</p><button class="btn sm" data-x="clientes">Baixar Excel</button></div>
+  </div>
+  <h3 style="margin:28px 0 10px">Importar planilha</h3>
+  <label class="drop" id="drop" style="display:block;cursor:pointer"><input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden>
+    <div style="font-weight:600">Toque para escolher ou arraste o arquivo aqui</div>
+    <div class="small muted" style="margin-top:6px">Excel (.xlsx) ou CSV. O painel reconhece sozinho se é planilha de produtos, de preços por cliente ou de clientes.</div></label>
+  <div id="impres"></div>
+  <details style="margin-top:16px" class="small"><summary>Que colunas a planilha precisa ter?</summary>
+   <p><b>Produtos:</b> Marca, Código, Produto, Categoria, Unidade, Preço.<br><b>Preços por cliente:</b> a mesma planilha baixada em "Preços por cliente" (Marca, Código, Produto e uma coluna por cliente).<br><b>Clientes:</b> Nome, Contato, E-mail, WhatsApp, Cidade, Marcas.</p></details>`;
+  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>exportar(b.dataset.x));
+  const fi=$('#fi'),dr=$('#drop');
+  fi.onchange=()=>fi.files[0]&&ler(fi.files[0]);
+  dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');
+  dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');e.dataTransfer.files[0]&&ler(e.dataTransfer.files[0])};
+  if(IMP)mostrarImp();
+};
+function linhas(tipo){
+  if(tipo==='produtos')return allProds().map(({m,p})=>({Marca:m.nome,'Código':p.cod||'',Produto:p.nome,Categoria:p.cat||'',Unidade:p.un||'','Preço':p.preco??''}));
+  if(tipo==='clientes')return clientes().map(e=>({Nome:e.nome,Contato:e.contato||'','E-mail':e.email||'',WhatsApp:e.telefone||'',Cidade:e.cidade||'',Marcas:(e.marcas||[]).map(id=>marca(id)?.nome||id).join(', '),'Recebe promoções':e.optout?'Não':'Sim'}));
+  const cl=clientes();
+  return allProds().map(({m,p})=>{const r={Marca:m.nome,'Código':p.cod||'',Produto:p.nome,'Preço tabela':p.preco??''};cl.forEach(e=>{const k=pkey(m.id,p);r[e.nome]=e.precos&&e.precos[k]!=null?e.precos[k]:''});return r});
+}
+async function exportar(tipo){
+  const rows=linhas(tipo),nome={produtos:'produtos-e-precos',matriz:'precos-por-cliente',clientes:'clientes'}[tipo]+'-'+today();
+  let data,fn;
+  if(window.XLSX){const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,tipo==='clientes'?'Clientes':'Preços');data=new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}));fn=nome+'.xlsx'}
+  else{const h=Object.keys(rows[0]||{});data='﻿'+[h,...rows.map(r=>h.map(k=>r[k]))].map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');fn=nome+'.csv'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Planilha baixada')
+}
+async function ler(f){
+  try{
+    let rows;
+    if(window.XLSX){const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}
+    else{const t=await f.text();const ls=t.replace(/^﻿/,'').split(/\r?\n/).filter(Boolean);const sep=(ls[0].match(/;/g)||[]).length>(ls[0].match(/,/g)||[]).length?';':',';const sp=l=>l.split(sep).map(v=>v.replace(/^"|"$/g,''));const h=sp(ls[0]);rows=ls.slice(1).map(l=>{const v=sp(l);return Object.fromEntries(h.map((k,i)=>[k,v[i]??'']))})}
+    IMP=analisar(rows,f.name);mostrarImp();
+  }catch(e){toast('Não consegui ler o arquivo')}
+}
+const col=(r,...ns)=>{for(const k of Object.keys(r)){const nk=norm(k).replace(/[^a-z]/g,'');if(ns.some(n=>nk===n))return r[k]}return undefined};
+function achaMarca(v){const n=norm(v);return S.marcas.find(m=>norm(m.nome)===n||norm(m.id)===n||n&&norm(m.nome).includes(n))}
+function analisar(rows,nomeArq){
+  if(!rows.length)return{erro:'A planilha está vazia.'};
+  const h=Object.keys(rows[0]).map(k=>norm(k).replace(/[^a-z]/g,''));
+  const cl=clientes();
+  const colsCli=Object.keys(rows[0]).filter(k=>cl.some(e=>norm(e.nome)===norm(k)));
+  if(h.includes('produto')&&colsCli.length){
+    let n=0;const mud=[];
+    for(const r of rows){const m=achaMarca(col(r,'marca'));if(!m)continue;const cod=String(col(r,'codigo')??'').trim(),nome=String(col(r,'produto')??'').trim();const p=(m.produtos||[]).find(p=>cod?p.cod===cod:p.nome===nome);if(!p)continue;
+      for(const c of colsCli){const e=cl.find(e=>norm(e.nome)===norm(c));const v=num(r[c]);const k=pkey(m.id,p);const at=e.precos?.[k]??null;if(v!==at){mud.push({e,k,v});n++}}}
+    return{tipo:'precos',arq:nomeArq,mud,resumo:`${n} preços por cliente vão mudar, em ${colsCli.length} clientes.`};
+  }
+  if(h.includes('produto')){
+    const novos=[],alt=[];
+    for(const r of rows){const m=achaMarca(col(r,'marca'));const nome=String(col(r,'produto')??'').trim();if(!m||!nome)continue;const cod=String(col(r,'codigo')??'').trim();
+      const np={cod,nome,cat:String(col(r,'categoria')??'').trim()||'Outros',un:String(col(r,'unidade','un')??'').trim()||'pç',preco:num(col(r,'preco','precotabela'))};
+      const p=(m.produtos||[]).find(p=>cod?p.cod===cod:p.nome===nome);
+      if(!p)novos.push({m,np});else if(p.preco!==np.preco||p.nome!==np.nome||p.cat!==np.cat)alt.push({m,p,np})}
+    return{tipo:'produtos',arq:nomeArq,novos,alt,resumo:`${novos.length} produtos novos e ${alt.length} atualizados (preço, nome ou categoria).`};
+  }
+  if(h.includes('nome')){
+    const novos=[],alt=[];
+    for(const r of rows){const nome=String(col(r,'nome')??'').trim();if(!nome)continue;
+      const ms=String(col(r,'marcas')??'').split(/[,;]/).map(s=>achaMarca(s.trim())).filter(Boolean).map(m=>m.id);
+      const d={nome,contato:String(col(r,'contato')??''),email:String(col(r,'email')??''),telefone:String(col(r,'whatsapp','telefone')??''),cidade:String(col(r,'cidade')??''),optout:norm(col(r,'recebepromocoes')??'sim')==='nao'};
+      if(ms.length)d.marcas=ms;
+      const e=cl.find(e=>norm(e.nome)===norm(nome));if(e)alt.push({...e,...d});else novos.push({id:uid('e'),tipo:'cliente',marcas:[],precos:{},criado:today(),...d})}
+    return{tipo:'clientes',arq:nomeArq,novos,alt,resumo:`${novos.length} clientes novos e ${alt.length} atualizados.`};
+  }
+  return{erro:'Não reconheci as colunas. Veja abaixo quais colunas a planilha precisa ter.'};
+}
+function mostrarImp(){
+  const r=$('#impres');if(!r)return;
+  if(IMP.erro){r.innerHTML=`<div class="banner">${esc(IMP.erro)}</div>`;return}
+  r.innerHTML=`<div class="card" style="margin-top:16px"><div class="small muted">${esc(IMP.arq)}</div><h3 style="margin:6px 0">${esc(IMP.resumo)}</h3>
+   <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="iok">Confirmar importação</button><button class="btn ghost" id="ino">Cancelar</button></div></div>`;
+  $('#ino').onclick=()=>{IMP=null;r.innerHTML=''};
+  $('#iok').onclick=async()=>{
+    const b=$('#iok');b.disabled=true;b.textContent='Importando…';
+    if(IMP.tipo==='precos'){const por=new Map();for(const x of IMP.mud){const e=por.get(x.e.id)||{...x.e,precos:{...(x.e.precos||{})}};if(x.v==null)delete e.precos[x.k];else e.precos[x.k]=x.v;por.set(e.id,e)}for(const e of por.values())await put('empresas',e)}
+    if(IMP.tipo==='produtos'){const por=new Map();const get=m=>por.get(m.id)||{...m,produtos:[...(m.produtos||[])]};
+      for(const x of IMP.alt){const m=get(x.m);m.produtos=m.produtos.map(p=>(x.p.cod?p.cod===x.p.cod:p.nome===x.p.nome)?{...p,...x.np}:p);por.set(m.id,m)}
+      for(const x of IMP.novos){const m=get(x.m);m.produtos.push(x.np);por.set(m.id,m)}
+      for(const m of por.values())await put('marcas',m)}
+    if(IMP.tipo==='clientes'){for(const e of [...IMP.novos,...IMP.alt])await put('empresas',e)}
+    toast('Importação concluída');IMP=null;render();
+  };
+}
+
+/* ---------- início ---------- */
+const SEED={"marcas": [{"id": "kaua", "nome": "Suportes Kauã", "segmento": "Ferragens, suportes e carros de carga", "cor": "#1f5fbf", "comissao": 5, "tabela": "Tabela de preço 3 (emissão 13/07/2026)", "produtos": [{"cod": "100071", "nome": "Cantoneira 2cm x 2cm Reforçada p/ Móveis", "cat": "Cantoneiras", "preco": 1.85, "un": "pç"}, {"cod": "3285", "nome": "Cantoneira Mármore 20X2cm Branca", "cat": "Cantoneiras", "preco": 6.39, "un": "pç"}, {"cod": "3315", "nome": "Cantoneira Mármore 20X2cm Preta", "cat": "Cantoneiras", "preco": 7.03, "un": "pç"}, {"cod": "3292", "nome": "Cantoneira Mármore 30X2cm Branca", "cat": "Cantoneiras", "preco": 7.71, "un": "pç"}, {"cod": "3322", "nome": "Cantoneira Mármore 30X2cm Preta", "cat": "Cantoneiras", "preco": 8.48, "un": "pç"}, {"cod": "3308", "nome": "Cantoneira Mármore 40X2cm Branca", "cat": "Cantoneiras", "preco": 9.01, "un": "pç"}, {"cod": "3339", "nome": "Cantoneira Mármore 40X2cm Preta", "cat": "Cantoneiras", "preco": 9.92, "un": "pç"}, {"cod": "100254", "nome": "Cantoneira Mármore 50X2cm Branca", "cat": "Cantoneiras", "preco": 10.5, "un": "pç"}, {"cod": "100255", "nome": "Cantoneira Mármore 50X2cm Preta", "cat": "Cantoneiras", "preco": 11.05, "un": "pç"}, {"cod": "100256", "nome": "Cantoneira Mármore Extra Reforçada 20X3cm Branca", "cat": "Cantoneiras", "preco": 10.62, "un": "pç"}, {"cod": "3582", "nome": "Cantoneira Mármore Extra Reforçada 30X3cm Branca", "cat": "Cantoneiras", "preco": 12.99, "un": "pç"}, {"cod": "3599", "nome": "Cantoneira Mármore Extra Reforçada 40X3cm Branca", "cat": "Cantoneiras", "preco": 13.99, "un": "pç"}, {"cod": "3605", "nome": "Cantoneira Mármore Extra Reforçada 50X3cm Branca", "cat": "Cantoneiras", "preco": 14.99, "un": "pç"}, {"cod": "3711", "nome": "Cantoneira Mármore Reforçada 30cm Preta", "cat": "Cantoneiras", "preco": 11.7, "un": "pç"}, {"cod": "100571", "nome": "Cantoneira Mármore Reforçada 30X2,5cm Branca", "cat": "Cantoneiras", "preco": 10.7, "un": "pç"}, {"cod": "3728", "nome": "Cantoneira Mármore Reforçada 40cm Preta", "cat": "Cantoneiras", "preco": 13.69, "un": "pç"}, {"cod": "100572", "nome": "Cantoneira Mármore Reforçada 40X2,5cm Branca", "cat": "Cantoneiras", "preco": 11.7, "un": "pç"}, {"cod": "3735", "nome": "Cantoneira Mármore Reforçada 50cm Preta", "cat": "Cantoneiras", "preco": 15.7, "un": "pç"}, {"cod": "100573", "nome": "Cantoneira Mármore Reforçada 50X2,5cm Branca", "cat": "Cantoneiras", "preco": 12.7, "un": "pç"}, {"cod": "4149", "nome": "Carrinho de Carga 200kg Leve para 6 Latas de Tintas Roda", "cat": "Carrinhos de carga", "preco": 259.9, "un": "pç"}, {"cod": "4143", "nome": "Carrinho de Carga 200kg Leve Roda Maciça", "cat": "Carrinhos de carga", "preco": 235.0, "un": "pç"}, {"cod": "100574", "nome": "Carrinho de Carga 200kg para Cilindro de Gas Roda Maciça", "cat": "Carrinhos de carga", "preco": 350.0, "un": "pç"}, {"cod": "100414", "nome": "Carrinho de Carga 200kg para Gas P45 Industrial", "cat": "Carrinhos de carga", "preco": 499.0, "un": "pç"}, {"cod": "100372", "nome": "Carrinho de Carga 200kg para Tambor 200L Roda Maciça", "cat": "Carrinhos de carga", "preco": 590.0, "un": "pç"}, {"cod": "4150", "nome": "Carrinho de Carga 240kg Leve para 6 Latas de Tintas Pneu E", "cat": "Carrinhos de carga", "preco": 299.9, "un": "pç"}, {"cod": "4147", "nome": "Carrinho de Carga 240kg Leve Pneu e Câmara", "cat": "Carrinhos de carga", "preco": 270.0, "un": "pç"}, {"cod": "4153", "nome": "Carrinho de Carga 280kg Extra Forte Roda Maciça", "cat": "Carrinhos de carga", "preco": 359.9, "un": "pç"}, {"cod": "4161", "nome": "Carrinho de Carga 280kg Forte para 12 Latas de Tintas Roda", "cat": "Carrinhos de carga", "preco": 549.0, "un": "pç"}, {"cod": "4145", "nome": "Carrinho de Carga 280kg Forte Roda Maciça", "cat": "Carrinhos de carga", "preco": 329.9, "un": "pç"}, {"cod": "4154", "nome": "Carrinho de Carga 300kg Extra Forte Pneu e Câmara", "cat": "Carrinhos de carga", "preco": 399.9, "un": "pç"}, {"cod": "4162", "nome": "Carrinho de Carga 300kg Extra Forte Pneu e Câmara Com", "cat": "Carrinhos de carga", "preco": 430.0, "un": "pç"}, {"cod": "4160", "nome": "Carrinho de Carga 300kg Forte para 12 Latas de Tintas Pneu E", "cat": "Carrinhos de carga", "preco": 599.0, "un": "pç"}, {"cod": "4146", "nome": "Carrinho de Carga 300kg Forte Pneu e Câmara", "cat": "Carrinhos de carga", "preco": 362.5, "un": "pç"}, {"cod": "100282", "nome": "Carrinho de Carga 300kg Forte Pneu e Câmara com Protetor", "cat": "Carrinhos de carga", "preco": 381.9, "un": "pç"}, {"cod": "4163", "nome": "Carrinho de Carga 300kg para 3 Gas de Cozinha", "cat": "Carrinhos de carga", "preco": 529.0, "un": "pç"}, {"cod": "4199", "nome": "Carrinho de Carga 300kg para Cilindro de Gas", "cat": "Carrinhos de carga", "preco": 569.0, "un": "pç"}, {"cod": "4151", "nome": "Carrinho de Carga 400kg Extra Forte Piso Pneu e Câmara", "cat": "Carrinhos de carga", "preco": 790.0, "un": "pç"}, {"cod": "4156", "nome": "Carro Plataforma 400kg 1m x 60cm Roda Maciça", "cat": "Carros plataforma", "preco": 598.0, "un": "pç"}, {"cod": "4157", "nome": "Carro Plataforma 400kg Forte 1m x 60cm Pneu e Câmara", "cat": "Carros plataforma", "preco": 661.9, "un": "pç"}, {"cod": "4148", "nome": "Carro Plataforma 400kg Leve 1m x 60cm Pneu e Câmara", "cat": "Carros plataforma", "preco": 613.9, "un": "pç"}, {"cod": "4144", "nome": "Carro Plataforma 560kg 1m x 60cm Chapa de Ferro com Borda", "cat": "Carros plataforma", "preco": 899.0, "un": "pç"}, {"cod": "4159", "nome": "Carro Plataforma 600kg 1,5m x 80cm Pneu e Câmara", "cat": "Carros plataforma", "preco": 837.0, "un": "pç"}, {"cod": "4158", "nome": "Carro Plataforma 600kg 1,5m x 80cm Roda Maciça", "cat": "Carros plataforma", "preco": 799.0, "un": "pç"}, {"cod": "4164", "nome": "Carro Plataforma 800kg 1,5m x 80cm Roda Pneumática", "cat": "Carros plataforma", "preco": 1232.0, "un": "pç"}, {"cod": "3704", "nome": "Expositor 2 Lonas", "cat": "Expositores", "preco": 529.0, "un": "pç"}, {"cod": "100367", "nome": "Expositor de Ferramentas c/ Divisórias", "cat": "Expositores", "preco": 700.0, "un": "pç"}, {"cod": "100370", "nome": "Expositor de Lixas 10 Rolos", "cat": "Expositores", "preco": 350.0, "un": "pç"}, {"cod": "100389", "nome": "Expositor de Lixas 10 Rolos c/ Logo (F/V) 1,60 x 0,34", "cat": "Expositores", "preco": 325.0, "un": "pç"}, {"cod": "2813", "nome": "Expositor de Lonas 4 Lonas", "cat": "Expositores", "preco": 420.0, "un": "pç"}, {"cod": "99999", "nome": "Expositor Mão Francesa", "cat": "Expositores", "preco": 316.0, "un": "pç"}, {"cod": "100066", "nome": "Expositor para Telas 1,5m Largura 1,5 m Altura", "cat": "Expositores", "preco": 689.0, "un": "pç"}, {"cod": "2590", "nome": "Mão Francesa \"A\" Branca 15cm", "cat": "Mãos francesas", "preco": 4.43, "un": "pç"}, {"cod": "2591", "nome": "Mão Francesa \"A\" Branca 20cm", "cat": "Mãos francesas", "preco": 5.33, "un": "pç"}, {"cod": "2592", "nome": "Mão Francesa \"A\" Branca 25cm", "cat": "Mãos francesas", "preco": 6.12, "un": "pç"}, {"cod": "2593", "nome": "Mão Francesa \"A\" Branca 30cm", "cat": "Mãos francesas", "preco": 7.59, "un": "pç"}, {"cod": "2596", "nome": "Mão Francesa \"A\" Branca 35cm", "cat": "Mãos francesas", "preco": 8.66, "un": "pç"}, {"cod": "2594", "nome": "Mão Francesa \"A\" Branca 40cm", "cat": "Mãos francesas", "preco": 13.76, "un": "pç"}, {"cod": "2595", "nome": "Mão Francesa \"A\" Branca 50cm", "cat": "Mãos francesas", "preco": 14.83, "un": "pç"}, {"cod": "45910", "nome": "Mão Francesa \"A\" Preta 15cm", "cat": "Mãos francesas", "preco": 4.43, "un": "pç"}, {"cod": "4591", "nome": "Mão Francesa \"A\" Preta 20cm", "cat": "Mãos francesas", "preco": 5.33, "un": "pç"}, {"cod": "4592", "nome": "Mão Francesa \"A\" Preta 25cm", "cat": "Mãos francesas", "preco": 6.12, "un": "pç"}, {"cod": "4593", "nome": "Mão Francesa \"A\" Preta 30cm", "cat": "Mãos francesas", "preco": 7.59, "un": "pç"}, {"cod": "4594", "nome": "Mão Francesa \"A\" Preta 35cm", "cat": "Mãos francesas", "preco": 8.66, "un": "pç"}, {"cod": "4595", "nome": "Mão Francesa \"A\" Preta 40cm", "cat": "Mãos francesas", "preco": 13.76, "un": "pç"}, {"cod": "4596", "nome": "Mão Francesa \"A\" Preta 50cm", "cat": "Mãos francesas", "preco": 14.83, "un": "pç"}, {"cod": "1515", "nome": "Mão Francesa Colonial Branca 15cm", "cat": "Mãos francesas", "preco": 6.17, "un": "pç"}, {"cod": "1516", "nome": "Mão Francesa Colonial Branca 20cm", "cat": "Mãos francesas", "preco": 7.27, "un": "pç"}, {"cod": "1520", "nome": "Mão Francesa Colonial Branca 25cm", "cat": "Mãos francesas", "preco": 8.35, "un": "pç"}, {"cod": "1521", "nome": "Mão Francesa Colonial Branca 30cm", "cat": "Mãos francesas", "preco": 10.35, "un": "pç"}, {"cod": "1523", "nome": "Mão Francesa Colonial Branca 35cm", "cat": "Mãos francesas", "preco": 11.79, "un": "pç"}, {"cod": "1524", "nome": "Mão Francesa Colonial Branca 40cm", "cat": "Mãos francesas", "preco": 19.4, "un": "pç"}, {"cod": "1526", "nome": "Mão Francesa Colonial Branca 50cm", "cat": "Mãos francesas", "preco": 23.68, "un": "pç"}, {"cod": "1509", "nome": "Mão Francesa Colonial Preta 15cm", "cat": "Mãos francesas", "preco": 6.17, "un": "pç"}, {"cod": "1510", "nome": "Mão Francesa Colonial Preta 20cm", "cat": "Mãos francesas", "preco": 7.27, "un": "pç"}, {"cod": "1511", "nome": "Mão Francesa Colonial Preta 25cm", "cat": "Mãos francesas", "preco": 8.35, "un": "pç"}, {"cod": "1512", "nome": "Mão Francesa Colonial Preta 30cm", "cat": "Mãos francesas", "preco": 10.35, "un": "pç"}, {"cod": "1513", "nome": "Mão Francesa Colonial Preta 35cm", "cat": "Mãos francesas", "preco": 11.79, "un": "pç"}, {"cod": "1514", "nome": "Mão Francesa Colonial Preta 40cm", "cat": "Mãos francesas", "preco": 19.4, "un": "pç"}, {"cod": "1507", "nome": "Mão Francesa Colonial Preta 50cm", "cat": "Mãos francesas", "preco": 23.68, "un": "pç"}, {"cod": "1528", "nome": "Mão Francesa Extra Reforçada 20cm", "cat": "Mãos francesas", "preco": 15.97, "un": "pç"}, {"cod": "1529", "nome": "Mão Francesa Extra Reforçada 25cm", "cat": "Mãos francesas", "preco": 17.56, "un": "pç"}, {"cod": "1530", "nome": "Mão Francesa Extra Reforçada 30cm", "cat": "Mãos francesas", "preco": 19.33, "un": "pç"}, {"cod": "1531", "nome": "Mão Francesa Extra Reforçada 35cm", "cat": "Mãos francesas", "preco": 21.26, "un": "pç"}, {"cod": "1532", "nome": "Mão Francesa Extra Reforçada 40cm", "cat": "Mãos francesas", "preco": 23.39, "un": "pç"}, {"cod": "1533", "nome": "Mão Francesa Extra Reforçada 50cm", "cat": "Mãos francesas", "preco": 25.71, "un": "pç"}, {"cod": "3130", "nome": "Mão Francesa para Mármore Branca 30cm", "cat": "Mãos francesas", "preco": 18.91, "un": "pç"}, {"cod": "3140", "nome": "Mão Francesa para Mármore Branca 40cm", "cat": "Mãos francesas", "preco": 21.69, "un": "pç"}, {"cod": "3150", "nome": "Mão Francesa para Mármore Branca 50cm", "cat": "Mãos francesas", "preco": 24.54, "un": "pç"}, {"cod": "100585", "nome": "Mão Francesa Reforçada Branca 19X24,5cm", "cat": "Mãos francesas", "preco": 11.2, "un": "pç"}, {"cod": "100586", "nome": "Mão Francesa Reforçada Branca 24X29,5cm", "cat": "Mãos francesas", "preco": 12.6, "un": "pç"}, {"cod": "100587", "nome": "Mão Francesa Reforçada Branca 27X39,5cm", "cat": "Mãos francesas", "preco": 15.7, "un": "pç"}, {"cod": "100588", "nome": "Mão Francesa Reforçada Branca 29X49,5cm", "cat": "Mãos francesas", "preco": 17.98, "un": "pç"}, {"cod": "100589", "nome": "Mão Francesa Reforçada Preta 19X24,5cm", "cat": "Mãos francesas", "preco": 11.2, "un": "pç"}, {"cod": "100590", "nome": "Mão Francesa Reforçada Preta 24X29,5cm", "cat": "Mãos francesas", "preco": 12.6, "un": "pç"}, {"cod": "100591", "nome": "Mão Francesa Reforçada Preta 27X39,5cm", "cat": "Mãos francesas", "preco": 15.7, "un": "pç"}, {"cod": "100592", "nome": "Mão Francesa Reforçada Preta 29X49,5cm", "cat": "Mãos francesas", "preco": 17.98, "un": "pç"}, {"cod": "100191", "nome": "Mármore Suporte 30cm Branco", "cat": "Suportes para mármore", "preco": 23.5, "un": "pç"}, {"cod": "2929", "nome": "Mármore Suporte 30cm Preto", "cat": "Suportes para mármore", "preco": 23.5, "un": "pç"}, {"cod": "100238", "nome": "Mármore Suporte 35cm Branco", "cat": "Suportes para mármore", "preco": 24.0, "un": "pç"}, {"cod": "100240", "nome": "Mármore Suporte 35cm Preto", "cat": "Suportes para mármore", "preco": 24.0, "un": "pç"}, {"cod": "100163", "nome": "Mármore Suporte 40cm Branco", "cat": "Suportes para mármore", "preco": 24.5, "un": "pç"}, {"cod": "2936", "nome": "Mármore Suporte 40cm Preto", "cat": "Suportes para mármore", "preco": 24.5, "un": "pç"}, {"cod": "100164", "nome": "Mármore Suporte 50cm Branco", "cat": "Suportes para mármore", "preco": 25.5, "un": "pç"}, {"cod": "2943", "nome": "Mármore Suporte 50cm Preto", "cat": "Suportes para mármore", "preco": 25.5, "un": "pç"}, {"cod": "100267", "nome": "Roda Cargo Speed 4.00-8 6L-1 Pol Rolete A04624-Cs6", "cat": "Rodas", "preco": 147.9, "un": "pç"}, {"cod": "5123", "nome": "Roda Pneu Câmara 3,25X8X26Mm Rolete 3/4 p/ 100kg", "cat": "Rodas", "preco": 90.0, "un": "pç"}, {"cod": "100264", "nome": "Rodado Comp. Flex Border 320 Pro com Eixo Universal 100kg", "cat": "Rodas", "preco": 53.99, "un": "pç"}, {"cod": "8702", "nome": "Suporte Bicicleta Branco Porta Cadeado Parede", "cat": "Suportes", "preco": 16.96, "un": "pç"}, {"cod": "8697", "nome": "Suporte Bicicleta Preto Porta Cadeado Parede", "cat": "Suportes", "preco": 16.96, "un": "pç"}, {"cod": "11887", "nome": "Suporte para Esteios 10X10", "cat": "Suportes", "preco": 19.9, "un": "pç"}, {"cod": "4008", "nome": "Suporte para Plantas Médio 30cm Dour.", "cat": "Suportes", "preco": 15.9, "un": "pç"}, {"cod": "100368", "nome": "Suporte Prateleira Invisível 189Mm Zincado", "cat": "Suportes", "preco": 4.9, "un": "pç"}, {"cod": "100369", "nome": "Suporte Prateleira Invisível 239Mm Zincado", "cat": "Suportes", "preco": 6.5, "un": "pç"}]}, {"id": "plastilit", "nome": "Plastilit", "segmento": "Tubos e conexões PVC/CPVC", "cor": "#d4431c", "comissao": 4, "tabela": "Catálogo 2026 (sem preços — a preencher)", "produtos": [{"cod": "25018001", "nome": "Tubo 3M +Therm® 15mm", "cat": "CPVC +Therm", "preco": null, "un": "br"}, {"cod": "25018002", "nome": "Tubo 3M +Therm® 22mm", "cat": "CPVC +Therm", "preco": null, "un": "br"}, {"cod": "25018003", "nome": "Tubo 3M +Therm® 28mm", "cat": "CPVC +Therm", "preco": null, "un": "br"}, {"cod": "25016004", "nome": "Joelho 90° +Therm® 15mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016005", "nome": "Joelho 90° +Therm® 22mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016006", "nome": "Joelho 90° +Therm® 28mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016007", "nome": "Joelho 45° +Therm® 15mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016008", "nome": "Joelho 45° +Therm® 22mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016009", "nome": "Joelho 45° +Therm® 28mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016010", "nome": "Tê +Therm® 15mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016011", "nome": "Tê +Therm® 22mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016012", "nome": "Tê +Therm® 28mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016013", "nome": "Luva +Therm® 15mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016014", "nome": "Luva +Therm® 22mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25016015", "nome": "Luva +Therm® 28mm", "cat": "CPVC +Therm", "preco": null, "un": "pç"}, {"cod": "25004013", "nome": "Adesivo +Therm® 75g", "cat": "CPVC +Therm", "preco": null, "un": "un"}, {"cod": "25004014", "nome": "Adesivo +Therm® 175g", "cat": "CPVC +Therm", "preco": null, "un": "un"}, {"cod": "25004015", "nome": "Adesivo +Therm® 850g", "cat": "CPVC +Therm", "preco": null, "un": "un"}, {"cod": "20001001", "nome": "Tubo soldável 6M 20mm", "cat": "Água fria", "preco": null, "un": "br"}, {"cod": "20001002", "nome": "Tubo soldável 6M 25mm", "cat": "Água fria", "preco": null, "un": "br"}, {"cod": "20001003", "nome": "Tubo soldável 6M 32mm", "cat": "Água fria", "preco": null, "un": "br"}, {"cod": "20001004", "nome": "Tubo soldável 6M 40mm", "cat": "Água fria", "preco": null, "un": "br"}, {"cod": "20001005", "nome": "Tubo soldável 6M 50mm", "cat": "Água fria", "preco": null, "un": "br"}, {"cod": "20002027", "nome": "Adaptador curto LR 20mm x ½\"", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002028", "nome": "Adaptador curto LR 25mm x ¾\"", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002099", "nome": "Adaptador curto LR 32mm x 1\"", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002141", "nome": "Adaptador curto LR 40mm x 1¼\"", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002029", "nome": "Adaptador curto LR 50mm x 1½\"", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002084", "nome": "Bucha de redução curta soldável 25x20mm", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002083", "nome": "Bucha de redução curta soldável 32x25mm", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002138", "nome": "Bucha de redução curta soldável 40x32mm", "cat": "Água fria", "preco": null, "un": "pç"}, {"cod": "20002194", "nome": "Bucha de redução curta soldável 50x40mm", "cat": "Água fria", "preco": null, "un": "pç"}]}, {"id": "intech", "nome": "Intech Machine", "segmento": "Bombas, jardim, limpeza, pintura, solda", "cor": "#e0a100", "comissao": 6, "tabela": "Catálogo Virtual 2026 (sem preços — a preencher)", "produtos": [{"cod": "BP500", "nome": "Bomba periférica BP500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BP1000", "nome": "Bomba periférica BP1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BC500", "nome": "Bomba centrífuga BC500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BC1000", "nome": "Bomba centrífuga BC1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BPA500", "nome": "Bomba autoaspirante BPA500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BPA1000", "nome": "Bomba autoaspirante BPA1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BA1000", "nome": "Bomba autoaspirante BA1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BAX500", "nome": "Bomba autoaspirante BAX500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BAX1000", "nome": "Bomba autoaspirante BAX1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BPI300", "nome": "Bomba para piscina BPI300", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BPI500", "nome": "Bomba para piscina BPI500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BFL120", "nome": "Bomba pressurizadora BFL120", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BFL300", "nome": "Bomba pressurizadora BFL300", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BFP370", "nome": "Bomba pressurizadora BFP370", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BS750", "nome": "Bomba submersível BS750", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSS500", "nome": "Bomba submersível BSS500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BST500", "nome": "Bomba submersível BST500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSD1000", "nome": "Bomba submersível BSD1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSDT1500", "nome": "Bomba submersível BSDT1500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCM2", "nome": "Bomba submersa caneta BSCM2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCP2", "nome": "Bomba submersa caneta BSCP2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCQ2", "nome": "Bomba submersa caneta BSCQ2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCF3", "nome": "Bomba submersa caneta BSCF3", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCQ3", "nome": "Bomba submersa caneta BSCQ3", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCK4", "nome": "Bomba submersa caneta BSCK4", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCC1", "nome": "Bomba submersa caneta BSCC1", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCA2", "nome": "Bomba submersa caneta BSCA2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCB2", "nome": "Bomba submersa caneta BSCB2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCC2", "nome": "Bomba submersa caneta BSCC2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCD2", "nome": "Bomba submersa caneta BSCD2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCE2", "nome": "Bomba submersa caneta BSCE2", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCC3", "nome": "Bomba submersa caneta BSCC3", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCA3", "nome": "Bomba submersa caneta BSCA3", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCG3", "nome": "Bomba submersa caneta BSCG3", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BSCI3", "nome": "Bomba submersa caneta BSCI3", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "", "nome": "Bomba submersa caneta BSC 2/300", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "", "nome": "Bomba submersa caneta BSC 3/500", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "", "nome": "Bomba submersa caneta BSC 4/1000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "FILTER1250", "nome": "Bomba filtrante para piscina FILTER1250", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "FILTER3000", "nome": "Bomba filtrante para piscina FILTER3000", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BPR10", "nome": "Pressostato BPR10", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BE15", "nome": "Boia elétrica de nível BE15", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "BE25", "nome": "Boia elétrica de nível BE25", "cat": "Bombas", "preco": null, "un": "un"}, {"cod": "SAW1200", "nome": "Eletrosserra SAW1200", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SAW2400", "nome": "Eletrosserra SAW2400", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SAW3800", "nome": "Motosserra SAW3800", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SAW4500", "nome": "Motosserra SAW4500", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SAW5200", "nome": "Motosserra SAW5200", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SKIM4200H", "nome": "Roçadeira a gasolina SKIM4200H", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SKIM4200", "nome": "Roçadeira a gasolina SKIM4200", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SKIM4300", "nome": "Roçadeira a gasolina SKIM4300", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SKIM5200H", "nome": "Roçadeira a gasolina SKIM5200H", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SKIM5500", "nome": "Roçadeira a gasolina SKIM5500", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SKIM5100", "nome": "Roçadeira a gasolina SKIM5100", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "", "nome": "Roçadeira multifuncional SKIM4200 Multi", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "", "nome": "Roçadeira multifuncional SKIM5500 Multi", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "BLOW2600", "nome": "Soprador a gasolina BLOW2600", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "TRIM2600", "nome": "Aparador de cerca viva TRIM2600", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "MBA5200", "nome": "Motobomba a gasolina MBA5200", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GROUND5200", "nome": "Perfurador de solo GROUND5200", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GP50", "nome": "Pulverizador manual GP50", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GP150", "nome": "Pulverizador manual GP150", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GP300", "nome": "Pulverizador manual GP300", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "SNOW200", "nome": "Snow foam SNOW200", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GP500", "nome": "Pulverizador lateral GP500", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GP800", "nome": "Pulverizador lateral GP800", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GPE600", "nome": "Pulverizador lateral GPE600", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GP2000", "nome": "Pulverizador costal GP2000", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GPM2000", "nome": "Pulverizador costal GPM2000", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "GPE2000", "nome": "Pulverizador costal GPE2000", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "PULV22", "nome": "Bomba pulverizadora a pistão PULV22", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "PULV45", "nome": "Bomba pulverizadora a pistão PULV45", "cat": "Jardim", "preco": null, "un": "un"}, {"cod": "TEXAS", "nome": "Lavadora alta pressão TEXAS", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "RNIA", "nome": "Lavadora alta pressão CALIFÓRNIA", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "COLORADO", "nome": "Lavadora alta pressão COLORADO", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "ALABAMA", "nome": "Lavadora alta pressão ALABAMA", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "MONTANA", "nome": "Lavadora alta pressão MONTANA", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "VAPOR TOP CLEAN", "nome": "Vaporizador VAPOR TOP CLEAN", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "VAPOR CLEAN", "nome": "Vaporizador VAPOR CLEAN", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "DUST60", "nome": "Aspirador 12V DUST60", "cat": "Limpeza", "preco": null, "un": "un"}, {"cod": "WIND10", "nome": "Compressor de ar direto WIND10", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "WINDJET", "nome": "Compressor de ar direto WINDJET", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "CE325", "nome": "Compressor de ar CE325", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "", "nome": "Compressor de ar CE325 Plus", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "CP05", "nome": "Compressor isento de óleo CP05", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "HV390", "nome": "Pistola elétrica pulverizadora HV390", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "HV400", "nome": "Pistola elétrica pulverizadora HV400", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "HV500", "nome": "Pistola elétrica pulverizadora HV500", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "HV600", "nome": "Pistola elétrica pulverizadora HV600", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "AIRPRO1010", "nome": "Máquina de pintura airless AIRPRO1010", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "AIRPRO1200", "nome": "Máquina de pintura airless AIRPRO1200", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "STIR1200", "nome": "Misturador de tintas STIR1200", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P688", "nome": "Pistola tornador P688", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "KT1000", "nome": "Kit compressor 5 peças KT1000", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P301", "nome": "Pistola para textura P301", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P162", "nome": "Pistola de pintura P162", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P827", "nome": "Pistola de pintura P827", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P820", "nome": "Pistola de pintura P820", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P472", "nome": "Pistola de pintura P472", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P990", "nome": "Pistola de pintura P990", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P4001", "nome": "Pistola de pintura P4001", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "P103", "nome": "Aerógrafo profissional P103", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "RA250", "nome": "Regulador de ar RA250", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "FRA250", "nome": "Regulador de ar FRA250", "cat": "Pintura", "preco": null, "un": "un"}, {"cod": "SMI130", "nome": "Inversor para solda SMI130", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMIB160", "nome": "Inversor para solda SMIB160", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMI160", "nome": "Inversor para solda SMI160", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMI200", "nome": "Inversor para solda SMI200", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMI250", "nome": "Inversor para solda SMI250", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMIG150", "nome": "Inversor para solda SMIG150", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMIG155", "nome": "Inversor para solda SMIG155", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMIG160", "nome": "Inversor para solda SMIG160", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "STIG160", "nome": "Inversor para solda STIG160", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "STIG200ALU", "nome": "Inversor para solda STIG200ALU", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SCUT45", "nome": "Inversor de corte plasma SCUT45", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SCUT45C", "nome": "Inversor de corte plasma SCUT45C", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMC2", "nome": "Máscara de solda SMC2", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMC3", "nome": "Máscara de solda SMC3", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMC4", "nome": "Máscara de solda SMC4", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMC6", "nome": "Máscara de solda SMC6", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "SMK5", "nome": "Estufa para eletrodos SMK5", "cat": "Solda", "preco": null, "un": "un"}, {"cod": "ELEV200", "nome": "Guincho elétrico ELEV200", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "ELEV300", "nome": "Guincho elétrico ELEV300", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "ELEV600", "nome": "Guincho elétrico ELEV600", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "ELEV1000", "nome": "Guincho elétrico ELEV1000", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT310", "nome": "Talha manual LIFT310", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT510", "nome": "Talha manual LIFT510", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT320", "nome": "Talha manual LIFT320", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT520", "nome": "Talha manual LIFT520", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT330", "nome": "Talha manual LIFT330", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT530", "nome": "Talha manual LIFT530", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT350", "nome": "Talha manual LIFT350", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LIFT550", "nome": "Talha manual LIFT550", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "", "nome": "Carro trole manual TROLE 1000", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "TROLE2000", "nome": "Carro trole manual TROLE2000", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LEVER750", "nome": "Talha de alavanca LEVER750", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LEVER753", "nome": "Talha de alavanca LEVER753", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "LEVER1500", "nome": "Talha de alavanca LEVER1500", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "TIF2000", "nome": "Guincho catraca TIF2000", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "TIF4000", "nome": "Guincho catraca TIF4000", "cat": "Elevação", "preco": null, "un": "un"}, {"cod": "DB13", "nome": "Furadeira de bancada DB13", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "DB16", "nome": "Furadeira de bancada DB16", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "GRM300", "nome": "Moto esmeril GRM300", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "GR360", "nome": "Moto esmeril GR360", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "", "nome": "Motor fechado 2 polos", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "", "nome": "Motor fechado 4 polos", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "TERM2", "nome": "Soprador térmico TERM2", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "EXATA30", "nome": "Trena a laser EXATA30", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "EXATA40", "nome": "Trena a laser EXATA40", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "EXATA60", "nome": "Trena a laser EXATA60", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "PN300", "nome": "Cortador pneumático PN300", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "PN400", "nome": "Furadeira pneumática PN400", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "PN500", "nome": "Kit mini retífica pneumática PN500", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "PN600", "nome": "Lixadeira orbital pneumática PN600", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "PN700", "nome": "Kit chave de impacto pneumática PN700", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "PN800", "nome": "Chave de impacto pneumática PN800", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "DS5", "nome": "Disco para polimento DS5", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "DS8", "nome": "Disco para polimento DS8", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "DL8", "nome": "Disco para polimento DL8", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "DA8", "nome": "Disco para polimento DA8", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "MF151", "nome": "Kit de ferramentas MF151", "cat": "Oficina", "preco": null, "un": "un"}, {"cod": "MF168", "nome": "Kit de ferramentas MF168", "cat": "Oficina", "preco": null, "un": "un"}]}], "empresas": [{"id": "e1", "nome": "Casa das Ferragens Exemplo", "tipo": "cliente", "cidade": "Joinville/SC", "segmento": "Ferragens", "contato": "Marcos", "email": "compras@casaferragens.example", "telefone": "(47) 3555-0101", "marcas": ["kaua", "intech"], "bloqueadas": [], "marcaPropria": null, "optout": false, "notas": "Compra carrinhos todo trimestre.", "cnpj": "", "criado": "2026-11-20", "precos": {"kaua__4153": 339.9, "kaua__4146": 349.0}}, {"id": "e2", "nome": "Materiais de Construção Modelo", "tipo": "cliente", "cidade": "Blumenau/SC", "segmento": "Material de construção", "contato": "Fernanda", "email": "fernanda@matmodelo.example", "telefone": "(47) 3555-0102", "marcas": ["kaua", "plastilit", "intech"], "bloqueadas": [], "marcaPropria": null, "optout": false, "notas": "", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e3", "nome": "Hidráulica Fictícia", "tipo": "cliente", "cidade": "Itajaí/SC", "segmento": "Hidráulica", "contato": "Paulo", "email": "paulo@hidraulicaficticia.example", "telefone": "(47) 3555-0103", "marcas": ["plastilit"], "bloqueadas": [], "marcaPropria": null, "optout": false, "notas": "", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e4", "nome": "Distribuidora Teste Tubos", "tipo": "cliente", "cidade": "Brusque/SC", "segmento": "Distribuidor", "contato": "Renata", "email": "renata@testetubos.example", "telefone": "(47) 3555-0104", "marcas": ["kaua"], "bloqueadas": ["plastilit"], "marcaPropria": null, "optout": false, "notas": "Distribui marca concorrente de tubos. Nunca mandar Plastilit.", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e5", "nome": "Agro Exemplo Máquinas", "tipo": "prospect", "cidade": "Rio do Sul/SC", "segmento": "Agro / jardinagem", "contato": "Sérgio", "email": "sergio@agroexemplo.example", "telefone": "(47) 3555-0105", "marcas": ["intech"], "bloqueadas": [], "marcaPropria": null, "optout": false, "notas": "", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e6", "nome": "Loja Demo Utilidades", "tipo": "prospect", "cidade": "Gaspar/SC", "segmento": "Utilidades", "contato": "Ana", "email": "ana@lojademo.example", "telefone": "(47) 3555-0106", "marcas": ["kaua"], "bloqueadas": [], "marcaPropria": null, "optout": true, "notas": "Pediu para não receber e-mails.", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e7", "nome": "Madeireira Amostra", "tipo": "cliente", "cidade": "Indaial/SC", "segmento": "Madeireira", "contato": "João", "email": "", "telefone": "(47) 3555-0107", "marcas": ["kaua"], "bloqueadas": [], "marcaPropria": null, "optout": false, "notas": "Falta o e-mail.", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e8", "nome": "Suportes Kauã (fábrica)", "tipo": "fabrica", "cidade": "SC", "segmento": "Fábrica representada", "contato": "Comercial Kauã", "email": "comercial@kaua.example", "telefone": "", "marcas": [], "bloqueadas": [], "marcaPropria": "kaua", "optout": false, "notas": "", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e9", "nome": "Plastilit (fábrica)", "tipo": "fabrica", "cidade": "", "segmento": "Fábrica representada", "contato": "Comercial Plastilit", "email": "comercial@plastilit.example", "telefone": "", "marcas": [], "bloqueadas": [], "marcaPropria": "plastilit", "optout": false, "notas": "", "cnpj": "", "criado": "2026-11-20", "precos": {}}, {"id": "e10", "nome": "Intech Machine (fábrica)", "tipo": "fabrica", "cidade": "", "segmento": "Fábrica representada", "contato": "Comercial Intech", "email": "comercial@intech.example", "telefone": "", "marcas": [], "bloqueadas": [], "marcaPropria": "intech", "optout": false, "notas": "", "cnpj": "", "criado": "2026-11-20", "precos": {}}], "campanhas": [{"id": "c1", "data": "2026-11-26T10:12:00", "marcaId": "kaua", "tipo": "tabela", "assunto": "Tabela Suportes Kauã atualizada", "corpo": "", "categorias": ["Carrinhos de carga"], "desconto": 0, "destinatarios": ["e1", "e2", "e4"], "status": "simulado"}], "conversas": [{"id": "e2", "empresaId": "e2", "pedido": true, "atualizado": "2026-12-13T14:32:00-03:00", "msgs": [{"de": "cli", "t": "Boa tarde! Vocês têm carrinho pra tambor de 200 litros?", "h": "14:20"}, {"de": "bot", "t": "Encontrei isto:\n• Carrinho de Carga 200kg para Tambor 200L Roda Maciça: R$ 590,00 / pç\n\nQuer que eu anote um pedido?", "h": "14:20"}, {"de": "cli", "t": "Quero 3 desses, pode fechar", "h": "14:31"}, {"de": "bot", "t": "Anotado, Fernanda! Passei seu pedido para o Beto: \"Quero 3 desses, pode fechar\". Ele confirma prazo e frete com você ainda hoje.", "h": "14:32"}]}, {"id": "e1", "empresaId": "e1", "pedido": false, "atualizado": "2026-12-12T09:05:00-03:00", "msgs": [{"de": "cli", "t": "Bom dia, manda a tabela da Kauã atualizada", "h": "09:04"}, {"de": "bot", "t": "Claro! Vou te mandar a tabela da Suportes Kauã em PDF.", "h": "09:05"}]}]};
+const LS='painel-beto-v1';
+function salvarLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function boot(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  const base=d||JSON.parse(JSON.stringify(SEED));
+  for(const k of ['marcas','empresas','campanhas','conversas'])S[k]=base[k]||[];
+  if(base.config)S.config=base.config;
+  S.marcas.sort((a,b)=>['kaua','plastilit','intech'].indexOf(a.id)-['kaua','plastilit','intech'].indexOf(b.id));
+  mode='local';$('#mode').innerHTML='Demonstração · <button id="reset" style="background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0">restaurar exemplo</button>';
+  $('#reset').onclick=()=>{try{localStorage.removeItem(LS)}catch(e){}location.reload()};
+  render();
+}
+tab=TABS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'inicio';
+boot();
+}
+</script>
+</body>
+</html>
